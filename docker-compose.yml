@@ -1,0 +1,48 @@
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    env_file: .env.docker
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: .
+    image: laravel-go-app
+    env_file: .env.docker
+    command: ["migrate", "--force"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    image: laravel-go-app
+    restart: unless-stopped
+    env_file: .env.docker
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    volumes:
+      - storage:/app/storage
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  # Uncomment when the app starts dispatching queued jobs.
+  # queue:
+  #   image: laravel-go-app
+  #   restart: unless-stopped
+  #   env_file: .env.docker
+  #   command: ["queue:work"]
+  #   depends_on:
+  #     migrate:
+  #       condition: service_completed_successfully
+
+volumes:
+  db-data:
+  storage:

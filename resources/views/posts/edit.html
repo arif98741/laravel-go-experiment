@@ -1,0 +1,19 @@
+{{template "layout" .}}
+
+{{define "content"}}
+<div class="flex flex-col gap-4">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-sm text-slate-500">
+        <a href="{{route "posts.index"}}" class="hover:text-slate-900">Posts</a>
+        <span class="text-slate-400">/</span>
+        <a href="{{route "posts.show" "post" .Post.ID}}" class="max-w-64 truncate hover:text-slate-900">{{.Post.Title}}</a>
+        <span class="text-slate-400">/</span>
+        <span class="text-slate-700">Edit</span>
+    </nav>
+    <div class="flex flex-col gap-1">
+        <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Edit post</h1>
+        <p class="text-sm text-slate-500">Last updated {{forHumans .Post.UpdatedAt}}</p>
+    </div>
+</div>
+
+{{template "posts.form" .}}
+{{end}}

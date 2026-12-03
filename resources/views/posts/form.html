@@ -1,0 +1,54 @@
+<form
+    method="POST"
+    action="{{if .Post.ID}}{{route "posts.update" "post" .Post.ID}}{{else}}{{route "posts.store"}}{{end}}"
+    class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200"
+>
+    {{csrfField}}
+    {{if .Post.ID}}{{methodField "PUT"}}{{end}}
+
+    <div class="grid gap-8 p-6 sm:p-8 md:grid-cols-3">
+        <div class="flex flex-col gap-1">
+            <h2 class="text-sm font-semibold">Content</h2>
+            <p class="text-sm text-slate-500">Give your post a clear title and write the body below. Line breaks are preserved.</p>
+        </div>
+
+        <div class="flex flex-col gap-6 md:col-span-2">
+            <div class="flex flex-col gap-2">
+                <label for="title" class="text-sm font-medium">Title</label>
+                <input
+                    id="title"
+                    name="title"
+                    type="text"
+                    maxlength="255"
+                    value="{{old "title" .Post.Title}}"
+                    placeholder="e.g. Announcing our new release"
+                    class="block w-full rounded-lg border-0 px-3.5 py-2.5 text-sm shadow-sm ring-1 ring-inset placeholder:text-slate-400 focus:ring-2 focus:ring-inset {{if error "title"}}ring-red-400 focus:ring-red-500{{else}}ring-slate-300 focus:ring-indigo-600{{end}}"
+                    autofocus
+                >
+                {{with error "title"}}<p class="text-sm text-red-600">{{.}}</p>{{end}}
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <label for="body" class="text-sm font-medium">Body</label>
+                <textarea
+                    id="body"
+                    name="body"
+                    rows="12"
+                    placeholder="Write something worth reading…"
+                    class="block w-full resize-y rounded-lg border-0 px-3.5 py-2.5 text-sm leading-relaxed shadow-sm ring-1 ring-inset placeholder:text-slate-400 focus:ring-2 focus:ring-inset {{if error "body"}}ring-red-400 focus:ring-red-500{{else}}ring-slate-300 focus:ring-indigo-600{{end}}"
+                >{{old "body" .Post.Body}}</textarea>
+                {{with error "body"}}<p class="text-sm text-red-600">{{.}}</p>{{end}}
+            </div>
+        </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4 sm:px-8">
+        <a
+            href="{{if .Post.ID}}{{route "posts.show" "post" .Post.ID}}{{else}}{{route "posts.index"}}{{end}}"
+            class="rounded-lg px-3.5 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+        >Cancel</a>
+        <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500">
+            {{if .Post.ID}}Save changes{{else}}Create post{{end}}
+        </button>
+    </div>
+</form>
